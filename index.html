@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lluvia Concepción</title>
+<meta name="theme-color" content="#12395c">
+<meta name="description" content="Pronóstico de lluvia para Concepción con el promedio de nueve modelos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f1ea;color:#14212b;font:17px/1.5 system-ui,sans-serif}
+header{background:#12395c;color:#fff;padding:28px 20px 30px}
+header>*,main{max-width:640px;margin-inline:auto}
+header p{margin:0}
+h1{font-size:40px;line-height:1.05;margin:6px 0 10px;text-wrap:balance}
+#hora{opacity:.8;font-size:14px;margin-top:14px}
+main{padding:22px 20px 40px}
+h2{font-size:20px;margin:26px 0 8px}
+.fila{display:grid;grid-template-columns:7.2em 1fr 4.6em;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #d8d1c2}
+.fila b{font-weight:600}
+.fila small{display:block;color:#4c5a64;font-size:14px}
+.barra{height:14px;background:#e0dacb;border-radius:7px;overflow:hidden}
+.barra i{display:block;height:100%;background:#1f78b4}
+.mm{text-align:right;font-variant-numeric:tabular-nums}
+button,summary{min-height:44px;font:inherit}
+button{background:#12395c;color:#fff;border:0;border-radius:8px;padding:0 20px;margin-top:24px}
+button:disabled{opacity:.6}
+summary{cursor:pointer;padding-top:10px;font-weight:600}
+:focus-visible{outline:3px solid #e2883a;outline-offset:2px}
+.nota{font-size:15px;color:#4c5a64}
+@media(prefers-color-scheme:dark){body{background:#0e1820;color:#e8edf0}.fila{border-color:#2a3944}.barra{background:#22313c}.barra i{background:#5cb3e6}.fila small,.nota{color:#a9b7c1}button{background:#2a6a9c}}
+</style>
+</head>
+<body>
+<header>
+  <p id="cuando">Mañana en Concepción</p>
+  <h1 id="titulo">Bajando pronósticos…</h1>
+  <p id="resumen" aria-live="polite"></p>
+  <p id="hora"></p>
+</header>
+<main>
+  <section id="tramos"></section>
+  <h2>Próximos días</h2>
+  <div id="dias"></div>
+  <details><summary>Lo que dice cada modelo para mañana</summary><div id="modelos"></div></details>
+  <button id="actualizar" type="button">Actualizar</button>
+  <p class="nota">Promedio de nueve modelos. Solo está medido el acierto de un día para otro: en el último año el promedio detectó el 93% de los días con lluvia, y 19 de cada 100 avisos fueron falsos. Los días más lejanos son una referencia.</p>
+  <p class="nota">Pronósticos: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a>.</p>
+</main>
+<script>
+{
+const MODELOS={"Británico (UKMO)":"ukmo_seamless","Alemán (ICON)":"icon_seamless","Japonés (JMA)":"jma_seamless","Europeo (ECMWF)":"ecmwf_ifs025","Francés (Météo-France)":"meteofrance_seamless","Chino (CMA)":"cma_grapes_global","Canadiense (GEM)":"gem_seamless","EE.UU. (GFS)":"gfs_seamless","Europeo con IA (AIFS)":"ecmwf_aifs025_single"};
+const MINIMO=5,UMBRAL=1,CLAVE="lluvia-ultimo";
+const $=i=>document.getElementById(i);
+const num=x=>x.toFixed(1).replace(".",",");
+const fechaChile=()=>{const p=new Date().toLocaleString("sv-SE",{timeZone:"America/Santiago"});return{dia:p.slice(0,10),hora:+p.slice(11,13),texto:p.slice(8,10)+"-"+p.slice(5,7)+" a las "+p.slice(11,16)}};
+const mas=(d,n)=>{const t=new Date(d+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const nombre=d=>{const s=new Date(d+"T12:00:00Z").toLocaleDateString("es-CL",{weekday:"long",timeZone:"UTC"});return s[0].toUpperCase()+s.slice(1)};
+
+async function bajar(modelo){
+  const q=new URLSearchParams({latitude:-36.78,longitude:-73.06,hourly:"precipitation",models:modelo,forecast_days:7,timezone:"America/Santiago"});
+  for(let i=0;i<2;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+    try{
+      const r=await fetch("https://api.open-meteo.com/v1/forecast?"+q,{signal:c.signal});
+      if(!r.ok)continue;
+      const h=(await r.json()).hourly,k=Object.keys(h).find(x=>x.startsWith("precipitation")),dias={};
+      // cada valor es la lluvia de la hora anterior: se anota en la hora en que empezó
+      for(let j=1;j<h.time.length;j++){
+        const [d,x]=h.time[j-1].split("T");
+        (dias[d]??=Array(24).fill(null))[+x.slice(0,2)]=h[k][j]==null?null:Math.max(0,h[k][j]);
+      }
+      return dias;
+    }catch{}finally{clearTimeout(t)}
+  }
+  return null;
+}
+const suma=(a,de=0,hasta=24)=>{const p=a?.slice(de,hasta);return !p||p.some(x=>x==null)?null:p.reduce((s,x)=>s+x,0)};
+function calcular(todos,dia,de=0,hasta=24){
+  const v=Object.entries(todos).map(([n,d])=>[n,d&&suma(d[dia],de,hasta)]).filter(x=>x[1]!=null);
+  if(v.length<MINIMO)return{n:v.length};
+  return{n:v.length,v,mm:v.reduce((s,x)=>s+x[1],0)/v.length,si:v.filter(x=>x[1]>=UMBRAL).length};
+}
+function frase(r){
+  const f=r.si/r.n;
+  if(f>=.75)return r.mm<5?"Lluvia débil":r.mm<20?"Lluvia moderada":"Lluvia fuerte";
+  return f>=.4?"Dudoso":f>0?"Lluvia poco probable":"Sin lluvia";
+}
+function fila(a,b,ancho,c){
+  const e=document.createElement("div");e.className="fila";
+  const t=document.createElement("div"),n=document.createElement("b");n.textContent=a;t.append(n);
+  if(b){const s=document.createElement("small");s.textContent=b;t.append(s)}
+  const g=document.createElement("div"),i=document.createElement("i");g.className="barra";i.style.width=Math.min(100,ancho)+"%";g.append(i);
+  const m=document.createElement("div");m.className="mm";m.textContent=c;e.append(t,g,m);return e;
+}
+function pintar(x,vieja){
+  const {todos,hoy,hora,texto}=x,man=mas(hoy,1),r=calcular(todos,man);
+  $("cuando").textContent=`${nombre(man)} ${man.slice(8)}-${man.slice(5,7)} en Concepción`;
+  $("tramos").replaceChildren();
+  if(r.v){
+    $("titulo").textContent=frase(r);
+    $("resumen").textContent=`${num(r.mm)} mm en promedio. ${r.si} de ${r.n} modelos anuncian lluvia.`;
+    if(r.si){
+      const h=document.createElement("h2");h.textContent="A qué hora";$("tramos").append(h);
+      const p=[["Madrugada","0 a 6",0],["Mañana","6 a 12",6],["Tarde","12 a 18",12],["Noche","18 a 24",18]].map(q=>[q,calcular(todos,man,q[2],q[2]+6).mm||0]);
+      const top=Math.max(2,...p.map(q=>q[1]));
+      p.forEach(([q,mm])=>$("tramos").append(fila(q[0],q[1]+" h",mm/top*100,num(mm)+" mm")));
+    }
+    $("modelos").replaceChildren(...r.v.sort((a,b)=>b[1]-a[1]).map(([n,mm])=>fila(n,"",mm/Math.max(2,r.v[0][1])*100,num(mm)+" mm")));
+  }else{$("titulo").textContent="Faltan datos";$("resumen").textContent=`Llegaron solo ${r.n} modelos. Prueba de nuevo en un rato.`}
+  const f=[0,1,2,3,4,5].map(i=>{const d=mas(hoy,i);return[i,d,calcular(todos,d,i?0:hora,24)]});
+  const top=Math.max(10,...f.map(q=>q[2].mm||0));
+  $("dias").replaceChildren(...f.map(([i,d,q])=>fila(i==0?"Resto de hoy":i==1?"Mañana":nombre(d),q.v?`${frase(q)}, ${q.si} de ${q.n}`:"Sin datos suficientes",(q.mm||0)/top*100,q.v?num(q.mm)+" mm":"")));
+  $("hora").textContent=(vieja?"Sin conexión. Último pronóstico: ":"Actualizado el ")+texto;
+}
+async function cargar(){
+  $("actualizar").disabled=true;
+  const f=fechaChile(),n=Object.keys(MODELOS),r=await Promise.all(n.map(k=>bajar(MODELOS[k])));
+  const x={todos:Object.fromEntries(n.map((k,i)=>[k,r[i]])),hoy:f.dia,hora:f.hora,texto:f.texto};
+  if(r.filter(Boolean).length>=MINIMO){pintar(x);try{localStorage.setItem(CLAVE,JSON.stringify(x))}catch{}}
+  else{let g=null;try{g=JSON.parse(localStorage.getItem(CLAVE))}catch{}
+    if(g?.hoy===f.dia)pintar(g,true);else{$("titulo").textContent="No hay conexión";$("resumen").textContent="No llegaron los pronósticos. Toca Actualizar para probar de nuevo."}}
+  $("actualizar").disabled=false;
+}
+$("actualizar").addEventListener("click",cargar);
+cargar();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
