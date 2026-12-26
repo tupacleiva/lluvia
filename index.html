@@ -23,7 +23,7 @@ header p{margin:0}
 h1{font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:4px 0 10px;text-wrap:balance}
 #cuando{font-weight:600}
 #hora{font-size:14px;margin-top:6px}
-.paisaje{position:absolute;inset:auto 0 0;width:100%;height:150px}
+.paisaje{position:absolute;bottom:0;left:50%;width:max(100%,1000px);height:150px;transform:translateX(-50%)}
 .sol{position:absolute;right:max(26px,calc(50% - 290px));bottom:74px;width:74px;height:74px;border-radius:50%;background:#ffd980;box-shadow:0 0 0 14px #ffd98033,0 0 0 32px #ffd9801f}
 .gotas{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(102deg,#fff0 0 22px,#ffffff2e 22px 23px,#fff0 23px 47px)}
 .dudoso .sol{opacity:.55}.lluvia .sol{display:none}.lluvia .gotas{opacity:1}
@@ -56,7 +56,7 @@ details.tarjeta{padding-block:8px}
 <body>
 <header>
   <div class="sol"></div>
-  <svg class="paisaje" viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg class="paisaje" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
     <path fill="var(--cerro1)" d="M0 180V128C130 96 220 118 330 104C420 92 455 38 505 38C552 38 570 86 602 86C634 86 652 34 700 34C752 34 790 98 880 106C990 116 1080 92 1200 118V180Z"/>
     <path fill="var(--cerro2)" d="M0 180V152C200 118 380 150 600 140C820 130 980 156 1200 138V180Z"/>
   </svg>
