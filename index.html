@@ -4,51 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lluvia Concepción</title>
-<meta name="theme-color" content="#12395c">
+<meta name="theme-color" content="#1b659c">
 <meta name="description" content="Pronóstico de lluvia para Concepción con el promedio de nueve modelos">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:light dark;--fondo:#f3f6f8;--tarjeta:#fff;--tinta:#16293a;--suave:#566879;--linea:#e4eaef;--agua:#2a7fba;--sol:#eba52c;--nube:#9fb2c1;--c1:#1b659c;--c2:#7fbbdc;--cerro1:#4f8f83;--cerro2:#2f6f68}
+body.dudoso{--c1:#446a86;--c2:#a9bdca;--cerro1:#648a88;--cerro2:#446c6b}
+body.lluvia{--c1:#33495c;--c2:#8297a6;--cerro1:#4d6b6e;--cerro2:#34524f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f4f1ea;color:#14212b;font:17px/1.5 system-ui,sans-serif}
-header{background:#12395c;color:#fff;padding:28px 20px 30px}
-header>*,main{max-width:640px;margin-inline:auto}
-header p{margin-block:0}
-h1{font-size:40px;line-height:1.05;margin-block:6px 10px;text-wrap:balance}
-#hora{opacity:.8;font-size:14px;margin-block-start:14px}
-main{padding:22px 20px 40px}
-h2{font-size:20px;margin:26px 0 8px}
-.fila{display:grid;grid-template-columns:7.2em 1fr 4.6em;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #d8d1c2}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 Figtree,system-ui,sans-serif}
+header{position:relative;overflow:hidden;min-height:330px;color:#fff;background:linear-gradient(var(--c1) 45%,var(--c2));padding:max(28px,env(safe-area-inset-top)) 20px 0}
+.texto{position:relative;max-width:600px;margin-inline:auto}
+header p{margin:0}
+h1{font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:4px 0 10px;text-wrap:balance}
+#cuando{font-weight:600}
+#hora{font-size:14px;margin-top:6px}
+.paisaje{position:absolute;inset:auto 0 0;width:100%;height:150px}
+.sol{position:absolute;right:max(26px,calc(50% - 290px));bottom:74px;width:74px;height:74px;border-radius:50%;background:#ffd980;box-shadow:0 0 0 14px #ffd98033,0 0 0 32px #ffd9801f}
+.gotas{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(102deg,#fff0 0 22px,#ffffff2e 22px 23px,#fff0 23px 47px)}
+.dudoso .sol{opacity:.55}.lluvia .sol{display:none}.lluvia .gotas{opacity:1}
+main{position:relative;max-width:640px;margin:-34px auto 0;padding:0 16px 36px}
+.tarjeta{background:var(--tarjeta);border-radius:20px;padding:18px 18px 6px;margin-bottom:14px;box-shadow:0 6px 24px #16293a14}
+.tarjeta:empty{display:none}
+h2{font-size:18px;font-weight:700;margin:0 0 4px}
+.fila{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:11px 0}
+.fila+.fila{border-top:1px solid var(--linea)}
 .fila b{font-weight:600}
-.fila small{display:block;color:#4c5a64;font-size:14px}
-.barra{height:14px;background:#e0dacb;border-radius:7px;overflow:hidden}
-.barra i{display:block;height:100%;background:#1f78b4}
-.mm{text-align:right;font-variant-numeric:tabular-nums}
-button,summary{min-height:44px;font:inherit}
-button{background:#12395c;color:#fff;border:0;border-radius:8px;padding:0 20px;margin-top:24px}
+.fila small{display:block;color:var(--suave);font-size:14px;line-height:1.35}
+.fila svg{display:block;width:36px;height:36px}
+.barra{height:6px;margin-top:7px;background:var(--linea);border-radius:3px;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:3px;background:var(--agua)}
+.mm{font-weight:600;font-variant-numeric:tabular-nums}
+.seca .mm{font-weight:400;color:var(--suave)}
+#modelos .fila,#tramos .fila{grid-template-columns:1fr auto}
+button,summary{min-height:44px;font:inherit;font-weight:600}
+button{display:block;width:100%;background:var(--agua);background:#1f6ea5;color:#fff;border:0;border-radius:14px;margin:4px 0 18px}
 button:disabled{opacity:.6}
-summary{cursor:pointer;padding-top:10px;font-weight:600}
-:focus-visible{outline:3px solid #e2883a;outline-offset:2px}
-.nota{font-size:15px;color:#4c5a64}
-@media(prefers-color-scheme:dark){body{background:#0e1820;color:#e8edf0}.fila{border-color:#2a3944}.barra{background:#22313c}.barra i{background:#5cb3e6}.fila small,.nota{color:#a9b7c1}button{background:#2a6a9c}}
+summary{cursor:pointer;line-height:32px}
+details.tarjeta{padding-block:8px}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.nota{font-size:14px;color:var(--suave);margin:0 4px 10px}
+@media(prefers-color-scheme:dark){:root{--fondo:#0d1821;--tarjeta:#16242f;--tinta:#e9eff3;--suave:#a5b5c1;--linea:#263844;--agua:#5fb2e3;--c1:#123f63;--c2:#3f7899;--cerro1:#2d5f59;--cerro2:#1b443f}body.dudoso{--c1:#2b4354;--c2:#5d7382;--cerro1:#3b5958;--cerro2:#264140}body.lluvia{--c1:#1f2e3a;--c2:#4c5e6b;--cerro1:#304a4b;--cerro2:#1f3634}.tarjeta{box-shadow:none}.sol{background:#f1d9a0}}
+@media(min-width:700px){header{min-height:360px}.paisaje{height:180px}h1{font-size:54px}}
+@media(prefers-reduced-motion:no-preference){.lluvia .gotas{animation:cae 1.6s linear infinite}@keyframes cae{to{background-position:-20px 94px}}}
 </style>
 </head>
 <body>
 <header>
-  <p id="cuando">Mañana en Concepción</p>
-  <h1 id="titulo">Bajando pronósticos…</h1>
-  <p id="resumen" aria-live="polite"></p>
-  <p id="hora"></p>
+  <div class="sol"></div>
+  <svg class="paisaje" viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="var(--cerro1)" d="M0 180V128C130 96 220 118 330 104C420 92 455 38 505 38C552 38 570 86 602 86C634 86 652 34 700 34C752 34 790 98 880 106C990 116 1080 92 1200 118V180Z"/>
+    <path fill="var(--cerro2)" d="M0 180V152C200 118 380 150 600 140C820 130 980 156 1200 138V180Z"/>
+  </svg>
+  <div class="gotas"></div>
+  <div class="texto">
+    <p id="cuando">Mañana en Concepción</p>
+    <h1 id="titulo">Mirando el cielo…</h1>
+    <p id="resumen" aria-live="polite"></p>
+    <p id="hora"></p>
+  </div>
 </header>
 <main>
-  <section id="tramos"></section>
-  <h2>Próximos días</h2>
-  <div id="dias"></div>
-  <details><summary>Lo que dice cada modelo para mañana</summary><div id="modelos"></div></details>
+  <section class="tarjeta" id="tramos"></section>
+  <section class="tarjeta"><h2>Próximos días</h2><div id="dias"></div></section>
+  <details class="tarjeta"><summary>Lo que dice cada modelo</summary><div id="modelos"></div></details>
   <button id="actualizar" type="button">Actualizar</button>
-  <p class="nota">Promedio de nueve modelos. Solo está medido el acierto de un día para otro: en el último año el promedio detectó el 93% de los días con lluvia, y 19 de cada 100 avisos fueron falsos. Los días más lejanos son una referencia.</p>
-  <p class="nota">Pronósticos: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a>.</p>
+  <p class="nota">Promedio de nueve modelos. Solo está medido el acierto de un día para otro: en el último año detectó el 93% de los días con lluvia, y 19 de cada 100 avisos fueron falsos. Los días más lejanos son una referencia.</p>
+  <p class="nota">Pronósticos: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a></p>
 </main>
 <script>
 {
@@ -89,31 +115,40 @@ function frase(r){
   if(f>=.75)return r.mm<5?"Lluvia débil":r.mm<20?"Lluvia moderada":"Lluvia fuerte";
   return f>=.4?"Dudoso":f>0?"Lluvia poco probable":"Sin lluvia";
 }
-function fila(a,b,ancho,c){
-  const e=document.createElement("div");e.className="fila";
+const NUBE='<path fill="var(--nube)" d="M11 25a6 6 0 0 1 .6-12A8 8 0 0 1 27 14.500a5.300 5.300 0 0 1-1 10.500z"/>';
+const ICONO={
+  seco:'<circle cx="18" cy="18" r="7.500" fill="var(--sol)"/><path stroke="var(--sol)" stroke-width="2.600" stroke-linecap="round" d="M18 3.500v3M18 29.500v3M3.500 18h3M29.500 18h3M7.700 7.700l2.100 2.100M26.200 26.200l2.100 2.100M7.700 28.300l2.100-2.100M26.200 9.800l2.100-2.100"/>',
+  dudoso:'<circle cx="24" cy="12" r="6.500" fill="var(--sol)"/>'+NUBE,
+  lluvia:'<g transform="translate(0 -4)">'+NUBE+'</g><path stroke="var(--agua)" stroke-width="2.600" stroke-linecap="round" d="M13 25.500l-1.500 4M19 25.500l-1.500 4M25 25.500l-1.500 4"/>'};
+const estado=r=>{const f=r.si/r.n;return f>=.75?"lluvia":f>0?"dudoso":"seco"};
+function fila(a,b,ancho,c,icono){
+  const e=document.createElement("div");e.className="fila"+(ancho?"":" seca");
+  if(icono){const g=document.createElement("div");g.innerHTML=`<svg viewBox="0 0 36 36" fill="none" aria-hidden="true">${ICONO[icono]}</svg>`;e.append(g)}
   const t=document.createElement("div"),n=document.createElement("b");n.textContent=a;t.append(n);
   if(b){const s=document.createElement("small");s.textContent=b;t.append(s)}
-  const g=document.createElement("div"),i=document.createElement("i");g.className="barra";i.style.width=Math.min(100,ancho)+"%";g.append(i);
-  const m=document.createElement("div");m.className="mm";m.textContent=c;e.append(t,g,m);return e;
+  if(ancho){const g=document.createElement("div"),i=document.createElement("i");g.className="barra";i.style.width=Math.min(100,ancho)+"%";g.append(i);t.append(g)}
+  const m=document.createElement("div");m.className="mm";m.textContent=c;e.append(t,m);return e;
 }
+const ancho=(mm,top)=>mm>=.05?mm/top*100:0;
 function pintar(x,vieja){
   const {todos,hoy,hora,texto}=x,man=mas(hoy,1),r=calcular(todos,man);
   $("cuando").textContent=`${nombre(man)} ${man.slice(8)}-${man.slice(5,7)} en Concepción`;
   $("tramos").replaceChildren();
+  document.body.className=r.v?estado(r):"dudoso";
   if(r.v){
     $("titulo").textContent=frase(r);
-    $("resumen").textContent=`${num(r.mm)} mm en promedio. ${r.si} de ${r.n} modelos anuncian lluvia.`;
+    $("resumen").textContent=r.si?`${num(r.mm)} mm en promedio. ${r.si} de ${r.n} modelos anuncian lluvia.`:`Ninguno de los ${r.n} modelos anuncia lluvia.`;
     if(r.si){
       const h=document.createElement("h2");h.textContent="A qué hora";$("tramos").append(h);
       const p=[["Madrugada","0 a 6",0],["Mañana","6 a 12",6],["Tarde","12 a 18",12],["Noche","18 a 24",18]].map(q=>[q,calcular(todos,man,q[2],q[2]+6).mm||0]);
       const top=Math.max(2,...p.map(q=>q[1]));
-      p.forEach(([q,mm])=>$("tramos").append(fila(q[0],q[1]+" h",mm/top*100,num(mm)+" mm")));
+      p.forEach(([q,mm])=>$("tramos").append(fila(q[0],q[1]+" h",ancho(mm,top),num(mm)+" mm")));
     }
-    $("modelos").replaceChildren(...r.v.sort((a,b)=>b[1]-a[1]).map(([n,mm])=>fila(n,"",mm/Math.max(2,r.v[0][1])*100,num(mm)+" mm")));
+    $("modelos").replaceChildren(...r.v.sort((a,b)=>b[1]-a[1]).map(([n,mm])=>fila(n,"",ancho(mm,Math.max(2,r.v[0][1])),num(mm)+" mm")));
   }else{$("titulo").textContent="Faltan datos";$("resumen").textContent=`Llegaron solo ${r.n} modelos. Prueba de nuevo en un rato.`}
   const f=[0,1,2,3,4,5].map(i=>{const d=mas(hoy,i);return[i,d,calcular(todos,d,i?0:hora,24)]});
   const top=Math.max(10,...f.map(q=>q[2].mm||0));
-  $("dias").replaceChildren(...f.map(([i,d,q])=>fila(i==0?"Resto de hoy":i==1?"Mañana":nombre(d),q.v?`${frase(q)}, ${q.si} de ${q.n}`:"Sin datos suficientes",(q.mm||0)/top*100,q.v?num(q.mm)+" mm":"")));
+  $("dias").replaceChildren(...f.map(([i,d,q])=>fila(i==0?"Resto de hoy":i==1?"Mañana":nombre(d),q.v?`${frase(q)}, ${q.si} de ${q.n}`:"Sin datos suficientes",ancho(q.mm||0,top),q.v?num(q.mm)+" mm":"",q.v?estado(q):"dudoso")));
   $("hora").textContent=(vieja?"Sin conexión. Último pronóstico: ":"Actualizado el ")+texto;
 }
 async function cargar(){
